@@ -110,7 +110,7 @@ document.addEventListener('click', async (ev) => {
   const act = t.dataset.act, cr = cardRef(t);
   try {
     switch (act) {
-      case 'dua-share': { const t = V.duaShareText(t.dataset.dua); if (navigator.share) { try { await navigator.share({ title: 'Daily Hidayat', text: t }); } catch {} } else { try { await navigator.clipboard.writeText(t); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not copy on this device.'); } } break; }
+      case 'dua-share': { const txt = V.duaShareText(t.dataset.dua); if (navigator.share) { try { await navigator.share({ title: 'Daily Hidayat', text: txt }); } catch (e) { if (e?.name !== 'AbortError') { try { await navigator.clipboard.writeText(txt); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not share on this device.'); } } } } else { try { await navigator.clipboard.writeText(txt); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not copy on this device.'); } } break; }
       case 'dua-copy': { try { await navigator.clipboard.writeText(V.duaShareText(t.dataset.dua)); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not copy on this device.'); } break; }
       case 'reload': location.reload(); break;
       case 'font-clear': await S.clearCustomFont(); toast('Font removed'); render(true); break;

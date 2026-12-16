@@ -117,6 +117,12 @@ ok(seen['Asia/Karachi'].ayah === seen['Pacific/Auckland'].ayah && seen['Asia/Kar
   ok(true, 'category filter works (Sleep)');
   await page.locator('.dua-card[data-dua=sleep] details summary').click();
   ok((await page.locator('.dua-card[data-dua=sleep] details .ur').innerText()).length > 20, 'source Urdu translation expands');
+  await page.evaluate(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d.text); }; });
+  await page.evaluate(() => { location.hash = '#/duas?cat=all'; }); await page.waitForSelector('.dua-card[data-dua=x-1]');
+  for (const id of ['wake', 'x-1']) { await page.locator(`.dua-card[data-dua=${id}] [data-act=dua-share]`).click(); await page.waitForTimeout(400); }
+  const shared = await page.evaluate(() => window.__shared || []);
+  ok(shared.length === 2 && shared.every((x) => x.includes('Daily Hidayat') && /[\u0600-\u06FF]/.test(x)), 'Share button on duas (hadith + Sunan) sends Arabic, Urdu and source — ' + shared.length);
+  ok(!(await page.locator('.toast').filter({ hasText: 'Something went wrong' }).count()), 'no "Something went wrong" after sharing a dua');
   await page.screenshot({ path: '/tmp/duas.png', fullPage: false });
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow on duas page');
   ok(errs.length === 0, 'no page errors on duas page ' + errs.join('|'));
