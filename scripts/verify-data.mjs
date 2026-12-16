@@ -75,4 +75,23 @@ const sample = hadith.h.find((h) => h.id === 'b:6018');
 if (sample) ok(sample.nar === 'abu_huraira', 'b:6018 narrator');
 
 console.log(`${checks} checks, ${fails} failures`);
+
+// ---- Masnoon duas: every dua must be a verbatim slice of its source hadith / ayah (harakat included)
+{
+  const fs2 = await import('fs');
+  const D = JSON.parse(fs2.readFileSync(new URL('../public/data/duas.json', import.meta.url), 'utf8'));
+  const Hh = JSON.parse(fs2.readFileSync(new URL('../public/data/hadith.json', import.meta.url), 'utf8')).h;
+  const Qq = JSON.parse(fs2.readFileSync(new URL('../public/data/quran.json', import.meta.url), 'utf8')).a;
+  const hm = new Map(Hh.map((x) => [x.id, x])); let bad = 0, n = 0;
+  const seen = new Set();
+  for (const d of D.items) {
+    n++; if (seen.has(d.id)) { console.error('dua duplicate id', d.id); bad++; } seen.add(d.id);
+    if (!D.cats[d.cat]) { console.error('dua bad category', d.id); bad++; }
+    if (d.kind === 'h') { const h = hm.get(d.ref); if (!h || !h.ar.includes(d.ar) || !h.ur) { console.error('dua not verbatim in source:', d.id, d.ref); bad++; } }
+    else for (const r of d.ref) { const [s, a] = r.split(':').map(Number); if (!Qq.find((x) => x[0] === s && x[1] === a)) { console.error('dua ayah missing', d.id, r); bad++; } }
+  }
+  console.log(`duas: ${n} checked, ${bad} problems`);
+  if (bad) fails++;
+}
+
 process.exit(fails ? 1 : 0);

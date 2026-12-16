@@ -199,3 +199,24 @@ input[type=range]{accent-color:var(--emerald);width:min(260px,100%)}
 .star{width:72px;height:72px;margin:0 auto 6px;background:var(--emerald);clip-path:polygon(50% 0,61% 20%,85% 15%,80% 39%,100% 50%,80% 61%,85% 85%,61% 80%,50% 100%,39% 80%,15% 85%,20% 61%,0 50%,20% 39%,15% 15%,39% 20%)}
 @media (prefers-reduced-motion:no-preference){.card,.item{animation:rise .35s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 @media print{.nav,.actions,.icon-btn{display:none}.card{box-shadow:none}}
+
+/* Masnoon duas */
+.pill-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--emerald);font-weight:600;font-size:.9rem;white-space:nowrap}
+.pill-link[aria-current=page]{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.pill-link span{font-family:var(--font-urdu)}
+.tabs a{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:99px;min-height:42px;font-size:.92rem}
+.tabs a[aria-current=true]{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.tabs a span{font-family:var(--font-urdu)}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 16px}
+.duas{display:grid;gap:18px;grid-template-columns:1fr}
+@media (min-width:980px){.duas{grid-template-columns:1fr 1fr;align-items:start}.duas .dua{grid-column:1/-1}}
+.dua-head{display:flex;flex-direction:column;gap:2px;text-align:center}
+.dua-head b{font-family:var(--font-urdu);font-size:1.15rem;line-height:1.9}
+.dua-head .ltr{color:var(--muted);font-size:.9rem}
+.dua{display:grid;gap:12px}
+.dua .dua-head{padding:6px 0}
+.dua-card .ar{font-size:1.7rem}
+.pill-link,.tabs a{text-decoration:none}
+.top .pill-link{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;margin-inline-start:auto;margin-inline-end:8px}
+.top .pill-link[aria-current=page]{background:#fff;color:var(--emerald)}
+.top .pill-link span{font-size:1rem}

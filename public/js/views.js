@@ -171,6 +171,40 @@ export function surahPage(n, page = 1) {
 }
 
 /* --------------------------------------------------------------- settings */
+/* ----------------------------------------------------------------- masnoon duas */
+export const duaShareText = (id) => { const d = data.D.duas?.items.find((x) => x.id === id); if (!d || d.kind !== 'h') return ''; const h = data.hadithById(d.ref); return `${d.ar}\n\n${h.ur}\n\n— ${data.COLLECTIONS[h.c].name} · ${h.n}\n${data.COLLECTIONS[h.c].ur} · حدیث ${h.n}\n\n📖 Daily Hidayat`; };
+function duaCard(d) {
+  const th = TRANSLATIONS[settings.translation];
+  const head = `<div class="dua-head"><b lang="ur" dir="rtl">${esc(d.ur)}</b><span class="ltr">${esc(d.en)}</span></div>`;
+  if (d.kind === 'q') return `<section class="dua">${head}<div class="grid">${d.ref.map((r) => { const [s, n] = r.split(':').map(Number); const a = data.ayahAt(s, n); return a ? ayahCard(a, { label: 'Qur’anic Dua', labelUr: 'قرآنی دعا' }) : ''; }).join('')}</div></section>`;
+  const h = data.hadithById(d.ref); if (!h) return '';
+  const col = data.COLLECTIONS[h.c];
+  return `<article class="card dua-card" data-dua="${esc(d.id)}">
+    <header class="card-head"><span class="badge">Masnoon Dua<span class="ur-sm" lang="ur" dir="rtl">مسنون دعا</span></span>${head}</header>
+    <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>
+    <details class="src"><summary>Urdu translation · اردو ترجمہ</summary>
+      <p class="ur" lang="ur" dir="rtl">${esc(h.ur)}</p>
+      <p class="trans" lang="ur" dir="rtl">یہ پوری حدیث کا ترجمہ ہے جس میں یہ دعا آئی ہے۔ اس ترجمے کا ماخذ: hadith-api ڈیٹا سیٹ۔</p>
+    </details>
+    <dl class="facts"><dt>Source · ماخذ</dt><dd><span class="ur-sm" lang="ur" dir="rtl">${esc(col.ur)} · حدیث ${esc(h.n)}</span> <span class="ltr">— ${esc(col.name)} ${esc(h.n)}</span></dd>
+    <dt>Grade · درجہ</dt><dd><b>Sahih</b> <small>— collection grading</small></dd></dl>
+    <div class="actions" role="group" aria-label="Dua actions">
+      <a class="btn" href="#/item/h/${esc(h.id)}">${icon.next}<span>Full hadith · پوری حدیث</span></a>
+      <button class="btn" type="button" data-act="dua-share" data-dua="${esc(d.id)}">${icon.share}<span>Share</span></button>
+      <button class="btn" type="button" data-act="dua-copy" data-dua="${esc(d.id)}">${icon.copy}<span>Copy</span></button>
+    </div></article>`;
+}
+export function duasPage(cat = 'all') {
+  const D = data.D.duas;
+  if (!D) return `<div class="empty">The duas file has not been downloaded to this device yet. Connect to the internet once and reload.</div>`;
+  const items = D.items.filter((d) => cat === 'all' || d.cat === cat);
+  const chips = [['all', ['All', 'سب']], ...Object.entries(D.cats)].map(([k, [en, ur]]) => `<a class="tab" href="#/duas?cat=${k}" ${k === cat ? 'aria-current="true"' : ''}>${esc(en)} <span lang="ur">${esc(ur)}</span></a>`).join('');
+  return `<div class="daybar"><span class="chip">Masnoon Duas · مسنون دعائیں</span></div>
+    <nav class="tabs" aria-label="Dua categories">${chips}</nav>
+    <p class="note" lang="en">Every Arabic dua below is cut directly from the verified text of <b>Sahih al-Bukhari</b> or <b>Sahih Muslim</b> in this app (or is an ayah of the Qur’an). The Urdu is the translation of the source hadith, not a paraphrase. Occasion headings are editorial labels. Only duas whose source is present in the verified database are listed — this is a selection, not a complete collection.</p>
+    <div class="duas">${items.map(duaCard).join('') || '<div class="empty">No duas in this category.</div>'}</div>`;
+}
+
 export async function settingsPage(installable) {
   const customFont = (await db.get('kv', 'customFont'))?.name || null;
   const s = settings, tr = Object.entries(TRANSLATIONS);

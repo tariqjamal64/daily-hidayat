@@ -3,7 +3,7 @@
 import { url, normAr } from './util.js';
 import * as db from './db.js';
 
-export const D = { quran: null, hadith: null, reflections: null, meta: null };
+export const D = { quran: null, hadith: null, reflections: null, meta: null, duas: null };
 const files = ['quran.json', 'hadith.json', 'reflections.json', 'meta.json'];
 const CACHE = 'hidayat-data';
 
@@ -17,6 +17,7 @@ export async function loadAll() {
   try {
     const [q, h, r, m] = await Promise.all(files.map(async (f) => (await fetchJSON(f)).json()));
     D.quran = q; D.hadith = h; D.reflections = r; D.meta = m;
+    try { D.duas = await (await fetchJSON('duas.json')).json(); } catch { D.duas = null; } // optional section: the rest of the app never depends on it
   } catch (e) {
     const err = new Error('The Quran and Hadith database has not been downloaded to this device yet. Please connect to the internet once and reload.');
     err.cause = e; err.code = 'NO_DATA'; throw err;

@@ -153,3 +153,13 @@ Notification text: "آج کی قرآنی آیت اور صحیح حدیث تیا�
 ## 9. Licence
 
 Source code: MIT (`LICENSE`). Quran, translations, hadith texts, audio and fonts keep their own terms — see `NOTICE.md`.
+
+
+## Masnoon duas
+
+The **Duas** page (header button, `#/duas`) lists 20 duas from Sahih al-Bukhari / Sahih Muslim plus 11 Qur'anic duas (14 ayahs), grouped by occasion.
+Nothing is typed from memory: `scripts/build-duas.mjs` cuts each Arabic dua out of the verified `hadith.json` text between two anchors
+(and fails the build if an anchor is missing); Qur'anic duas are ayahs from `quran.json` with the selected Kanz-ul-Iman / Jalandhari translation.
+The Urdu shown for a hadith dua is the dataset's translation of the whole source hadith. Occasion headings are editorial labels.
+`npm run verify` checks that every dua is a verbatim slice of its source. To add a dua, add a row to `HD` or `QD` in `build-duas.mjs` and run `node scripts/build-duas.mjs`.
+Only duas whose hadith is in the verified database can be listed (e.g. the travel and entering-mosque duas are not, because their hadith did not pass the narrator check).

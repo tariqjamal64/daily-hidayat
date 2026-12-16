@@ -105,4 +105,21 @@ ok(seen['Asia/Karachi'].ayah === seen['Pacific/Auckland'].ayah && seen['Asia/Kar
   ok(fixed, 'Muslim 74b Urdu reads "نے کہا:"');
   await ctx.close();
 }
+// ---- 7. Masnoon duas
+{
+  const ctx = await browser.newContext({ locale: 'en-GB' }); const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(base); await page.waitForSelector('.card.ayah'); await page.click('a.pill-link'); await page.waitForSelector('.dua-card');
+  const nh = await page.locator('.dua-card').count(), nq = await page.locator('.dua .card.ayah').count();
+  ok(nh === 20 && nq === 14, `duas page lists 20 hadith duas and 14 Quranic ayahs (got ${nh}/${nq})`);
+  const wake = await page.locator('.dua-card[data-dua=wake] .ar').innerText();
+  ok(wake.normalize('NFC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/أ/g, 'ا').includes('احيانا بعد ما اماتنا') && /[\u064B-\u0652]/.test(wake), 'wake-up dua shows full vowelled Arabic');
+  await page.click('.tabs a[href$="cat=sleep"]'); await page.waitForFunction(() => document.querySelectorAll('.dua-card').length === 2);
+  ok(true, 'category filter works (Sleep → 2 duas)');
+  await page.locator('.dua-card[data-dua=sleep] details summary').click();
+  ok((await page.locator('.dua-card[data-dua=sleep] details .ur').innerText()).length > 20, 'source Urdu translation expands');
+  await page.screenshot({ path: '/tmp/duas.png', fullPage: false });
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow on duas page');
+  ok(errs.length === 0, 'no page errors on duas page ' + errs.join('|'));
+  await ctx.close();
+}
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await browser.close(); process.exit(fails ? 1 : 0);

@@ -23,6 +23,7 @@ function shell(inner, nav) {
   return `<header class="top"><div class="top-in">
       <div class="brand"><h1>Daily Hidayat<small lang="ur" dir="rtl">ڈیلی ہدایت</small></h1>
         <div class="dates"><span>${esc(gregorian(k))}</span><span class="hj" lang="ur" dir="rtl" title="Hijri date">${esc(hj)}</span>${navigator.onLine ? '' : '<span class="offline-pill">Offline</span>'}</div></div>
+      <a class="pill-link" href="#/duas" ${cur === 'duas' ? 'aria-current="page"' : ''}>Duas <span lang="ur" dir="rtl">دعائیں</span></a>
       <a class="icon-btn" href="#/settings" aria-label="Settings">${icon.settings}</a></div></header>
     <main id="main" tabindex="-1">${inner}</main>
     <nav class="nav" aria-label="Primary">
@@ -49,6 +50,7 @@ function parseHash() {
   if (p[0] === 'settings') return { name: 'settings' };
   if (p[0] === 'item') return { name: 'item', kind: p[1], ref: decodeURIComponent(p.slice(2).join('/')) };
   if (p[0] === 'surah') return { name: 'surah', n: +p[1] };
+  if (p[0] === 'duas') return { name: 'duas', cat: q.get('cat') || 'all' };
   if (p[0] === 'about') return { name: 'about' };
   if (p[0] === 'install') return { name: 'install' };
   return { name: 'home', key: dateKey() };
@@ -65,6 +67,7 @@ async function render(keepScroll = false) {
       case 'search': ui.q = route.q; ui.scope = route.scope; inner = V.searchPage(ui.q, ui.scope, ui.page); nav = await navFor(dateKey()); break;
       case 'settings': inner = await V.settingsPage(!!installEvt); nav = await navFor(dateKey()); break;
       case 'item': inner = V.item(route.kind, route.ref); nav = await navFor(dateKey()); break;
+      case 'duas': inner = V.duasPage(route.cat); nav = await navFor(dateKey()); break;
       case 'surah': inner = V.surahPage(route.n, ui.page); nav = await navFor(dateKey()); break;
       case 'about': inner = V.aboutPage(); nav = await navFor(dateKey()); break;
       case 'install': inner = V.installPage(); nav = await navFor(dateKey()); break;
@@ -107,6 +110,8 @@ document.addEventListener('click', async (ev) => {
   const act = t.dataset.act, cr = cardRef(t);
   try {
     switch (act) {
+      case 'dua-share': { const t = V.duaShareText(t.dataset.dua); if (navigator.share) { try { await navigator.share({ title: 'Daily Hidayat', text: t }); } catch {} } else { try { await navigator.clipboard.writeText(t); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not copy on this device.'); } } break; }
+      case 'dua-copy': { try { await navigator.clipboard.writeText(V.duaShareText(t.dataset.dua)); toast('Copied · کاپی ہو گیا'); } catch { toast('Could not copy on this device.'); } break; }
       case 'reload': location.reload(); break;
       case 'font-clear': await S.clearCustomFont(); toast('Font removed'); render(true); break;
       case 'play': { const a = cr?.ref; const id = t.dataset.audio; (audioState[id] === 'playing') ? audio.pause() : audio.play(a, id); break; }
