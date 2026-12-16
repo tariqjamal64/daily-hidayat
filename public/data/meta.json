@@ -1,0 +1,40 @@
+{
+  "version": "20261216.1",
+  "generated": "2026-12-16T02:39:08.743Z",
+  "counts": {
+    "surahs": 114,
+    "ayahs": 6236,
+    "hadith": 5581,
+    "bukhari": 3177,
+    "muslim": 2404
+  },
+  "hadithFilterStats": {
+    "bukhari": {
+      "total": 7589,
+      "noUrdu": 547,
+      "refOnly": 261,
+      "tooLong": 546,
+      "tooShort": 0,
+      "noProphet": 483,
+      "noNarrator": 2504,
+      "dup": 0,
+      "accepted": 3177
+    },
+    "muslim": {
+      "total": 7563,
+      "noUrdu": 27,
+      "refOnly": 2039,
+      "tooLong": 443,
+      "tooShort": 7,
+      "noProphet": 206,
+      "noNarrator": 2093,
+      "dup": 0,
+      "accepted": 2404
+    }
+  },
+  "sha256": {
+    "quran.json": "16e2db655ddd0988d68aeaea8a03597ab098d6bd0b1ea0851a49acab180cbcf4",
+    "hadith.json": "b3e3ba938ce22db6da48f2a2ef6a918b583996caba8c70f1ab7c4b679545589e",
+    "reflections.json": "ab767542204804da4d4d963602940334ca94c6528dd62b3dbf3680dcc56f38be"
+  }
+}

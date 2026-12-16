@@ -1,0 +1,23 @@
+{
+  "name": "daily-hidayat",
+  "version": "1.0.0",
+  "description": "Daily Quranic ayah and Sahih hadith — offline-first PWA with Arabic text and Urdu translation.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.mjs 8080",
+    "build": "node scripts/stamp.mjs",
+    "data": "node scripts/build-data.mjs",
+    "data:refresh": "node scripts/build-data.mjs --refresh",
+    "verify": "node scripts/verify-data.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node scripts/verify-data.mjs && node tests/e2e.mjs && node tests/features.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/amiri-quran": "^5.3.1",
+    "@fontsource/noto-naskh-arabic": "^5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
+    "playwright-core": "^1.66.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "daily-hidayat-push",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional Web Push server for Daily Hidayat: sends the daily reminder at each subscriber's chosen local time.",
+  "scripts": { "start": "node push-server.mjs", "keys": "web-push generate-vapid-keys" },
+  "dependencies": { "web-push": "^3.6.7" },
+  "engines": { "node": ">=18" }
+}
