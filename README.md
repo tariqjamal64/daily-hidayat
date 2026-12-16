@@ -163,3 +163,16 @@ Nothing is typed from memory: `scripts/build-duas.mjs` cuts each Arabic dua out 
 The Urdu shown for a hadith dua is the dataset's translation of the whole source hadith. Occasion headings are editorial labels.
 `npm run verify` checks that every dua is a verbatim slice of its source. To add a dua, add a row to `HD` or `QD` in `build-duas.mjs` and run `node scripts/build-duas.mjs`.
 Only duas whose hadith is in the verified database can be listed (e.g. the travel and entering-mosque duas are not, because their hadith did not pass the narrator check).
+
+### Extended duas (Tirmidhi, Abu Dawud, Nasa'i, Ibn Majah and more)
+
+`scripts/build-duas-extra.mjs` extends the list using `scripts/dua-probes.json` — unvowelled search keys derived from the duas listed at alim.org and
+lifewithallah.com (those sites are only a guide to *which* duas to look up; their wording and translations are not copied). Each key is located in the
+hadith-api Arabic text of Bukhari, Muslim, Tirmidhi, Abu Dawud, Nasa'i and Ibn Majah (`raw/ara-*.json`), the Arabic is cut verbatim from the match, the Urdu is
+the dataset's translation of that hadith, and grades are those recorded in the dataset (by the scholar named — not the app's own). Rebuild with:
+
+```bash
+node scripts/build-data.mjs      # downloads raw/ (add the four Sunan editions: ara-/urd- tirmidhi, abudawud, nasai, ibnmajah from the same hadith-api CDN)
+node scripts/build-duas.mjs && node scripts/build-duas-extra.mjs
+```
+Probes with no confident match (about 170) are dropped; very short ones such as "Bismillah" are skipped because they match too many narrations.

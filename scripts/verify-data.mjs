@@ -87,7 +87,15 @@ console.log(`${checks} checks, ${fails} failures`);
   for (const d of D.items) {
     n++; if (seen.has(d.id)) { console.error('dua duplicate id', d.id); bad++; } seen.add(d.id);
     if (!D.cats[d.cat]) { console.error('dua bad category', d.id); bad++; }
-    if (d.kind === 'h') { const h = hm.get(d.ref); if (!h || !h.ar.includes(d.ar) || !h.ur) { console.error('dua not verbatim in source:', d.id, d.ref); bad++; } }
+    if (d.kind === 'x') {
+      const ed = { b: 'bukhari', m: 'muslim', t: 'tirmidhi', d: 'abudawud', n: 'nasai', i: 'ibnmajah' }[d.col], f = new URL(`../raw/ara-${ed}.json`, import.meta.url);
+      if (!d.ar || !d.hur || !d.n || !D.cols[d.col]) { console.error('dua incomplete', d.id); bad++; }
+      else if (fs2.existsSync(f)) { // full check when the raw dataset is present (it is not committed to git)
+        const hh = JSON.parse(fs2.readFileSync(f, 'utf8')).hadiths.find((x) => x.hadithnumber === d.n);
+        const sk = (t) => arSkeleton(t).replace(/\s+/g, ' ');
+        if (!hh || !sk(hh.text).includes(sk(d.ar))) { console.error('dua not verbatim in source:', d.id, d.col, d.n); bad++; }
+      }
+    } else if (d.kind === 'h') { const h = hm.get(d.ref); if (!h || !h.ar.includes(d.ar) || !h.ur) { console.error('dua not verbatim in source:', d.id, d.ref); bad++; } }
     else for (const r of d.ref) { const [s, a] = r.split(':').map(Number); if (!Qq.find((x) => x[0] === s && x[1] === a)) { console.error('dua ayah missing', d.id, r); bad++; } }
   }
   console.log(`duas: ${n} checked, ${bad} problems`);

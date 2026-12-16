@@ -172,10 +172,30 @@ export function surahPage(n, page = 1) {
 
 /* --------------------------------------------------------------- settings */
 /* ----------------------------------------------------------------- masnoon duas */
-export const duaShareText = (id) => { const d = data.D.duas?.items.find((x) => x.id === id); if (!d || d.kind !== 'h') return ''; const h = data.hadithById(d.ref); return `${d.ar}\n\n${h.ur}\n\n— ${data.COLLECTIONS[h.c].name} · ${h.n}\n${data.COLLECTIONS[h.c].ur} · حدیث ${h.n}\n\n📖 Daily Hidayat`; };
+export const duaShareText = (id) => { const d = data.D.duas?.items.find((x) => x.id === id); if (d?.kind === 'x') { const c = data.D.duas.cols[d.col]; return `${d.ar}\n\n${d.hur}\n\n— ${c[0]} · ${d.n}\n${c[1]} · ${d.n}\n\n📖 Daily Hidayat`; } if (!d || d.kind !== 'h') return ''; const h = data.hadithById(d.ref); return `${d.ar}\n\n${h.ur}\n\n— ${data.COLLECTIONS[h.c].name} · ${h.n}\n${data.COLLECTIONS[h.c].ur} · حدیث ${h.n}\n\n📖 Daily Hidayat`; };
 function duaCard(d) {
   const th = TRANSLATIONS[settings.translation];
-  const head = `<div class="dua-head"><b lang="ur" dir="rtl">${esc(d.ur)}</b><span class="ltr">${esc(d.en)}</span></div>`;
+  const cat = data.D.duas.cats[d.cat];
+  const head = d.en ? `<div class="dua-head"><b lang="ur" dir="rtl">${esc(d.ur)}</b><span class="ltr">${esc(d.en)}</span></div>` : `<div class="dua-head"><b lang="ur" dir="rtl">${esc(cat[1])}</b><span class="ltr">${esc(cat[0])}</span></div>`;
+  if (d.kind === 'x') {
+    const c = data.D.duas.cols[d.col], g = d.grades || [], weak = g.some(([, v]) => /da.?[iy]f|weak|mawdu|munkar/i.test(v));
+    const grade = d.col === 'b' || d.col === 'm'
+      ? `<b>Sahih</b> <small>— collection grading (${esc(c[0])})</small>`
+      : g.length ? g.map(([n, v]) => `<span class="gr">${esc(v)} <small>— ${esc(n)}</small></span>`).join('<br>') : '<small>No grading is recorded in the dataset for this narration.</small>';
+    return `<article class="card dua-card" data-dua="${esc(d.id)}">
+    <header class="card-head"><span class="badge">Dua<span class="ur-sm" lang="ur" dir="rtl">دعا</span></span>${head}</header>
+    <p class="ar" lang="ar" dir="rtl">${esc(d.ar)}</p>
+    <details class="src"><summary>Urdu translation · اردو ترجمہ</summary>
+      <p class="ur" lang="ur" dir="rtl">${esc(d.hur)}</p>
+      <p class="trans" lang="ur" dir="rtl">یہ پوری حدیث کا ترجمہ ہے جس میں یہ دعا آئی ہے۔ ماخذ: hadith-api ڈیٹا سیٹ۔</p>
+    </details>
+    <dl class="facts"><dt>Source · ماخذ</dt><dd><span class="ur-sm" lang="ur" dir="rtl">${esc(c[1])} · حدیث ${esc(d.n)}</span> <span class="ltr">— ${esc(c[0])} ${esc(d.n)}</span></dd>
+    <dt>Grade · درجہ</dt><dd>${grade}${weak ? '<br><span class="warn">⚠ At least one scholar listed here grades this narration weak — see the grades above and judge for yourself.</span>' : ''}</dd></dl>
+    <div class="actions" role="group" aria-label="Dua actions">
+      <button class="btn" type="button" data-act="dua-share" data-dua="${esc(d.id)}">${icon.share}<span>Share</span></button>
+      <button class="btn" type="button" data-act="dua-copy" data-dua="${esc(d.id)}">${icon.copy}<span>Copy</span></button>
+    </div></article>`;
+  }
   if (d.kind === 'q') return `<section class="dua">${head}<div class="grid">${d.ref.map((r) => { const [s, n] = r.split(':').map(Number); const a = data.ayahAt(s, n); return a ? ayahCard(a, { label: 'Qur’anic Dua', labelUr: 'قرآنی دعا' }) : ''; }).join('')}</div></section>`;
   const h = data.hadithById(d.ref); if (!h) return '';
   const col = data.COLLECTIONS[h.c];
@@ -201,7 +221,7 @@ export function duasPage(cat = 'all') {
   const chips = [['all', ['All', 'سب']], ...Object.entries(D.cats)].map(([k, [en, ur]]) => `<a class="tab" href="#/duas?cat=${k}" ${k === cat ? 'aria-current="true"' : ''}>${esc(en)} <span lang="ur">${esc(ur)}</span></a>`).join('');
   return `<div class="daybar"><span class="chip">Masnoon Duas · مسنون دعائیں</span></div>
     <nav class="tabs" aria-label="Dua categories">${chips}</nav>
-    <p class="note" lang="en">Every Arabic dua below is cut directly from the verified text of <b>Sahih al-Bukhari</b> or <b>Sahih Muslim</b> in this app (or is an ayah of the Qur’an). The Urdu is the translation of the source hadith, not a paraphrase. Occasion headings are editorial labels. Only duas whose source is present in the verified database are listed — this is a selection, not a complete collection.</p>
+    <p class="note" lang="en">Every Arabic dua below is cut directly from the text of its source narration — Bukhari, Muslim, Tirmidhi, Abu Dawud, Nasa’i or Ibn Majah — or is an ayah of the Qur’an. The Urdu is the translation of that same narration, not a paraphrase. Bukhari and Muslim carry the collection-level “Sahih” grading; for the other books the grades shown are those recorded in the dataset, by the scholar named, and are not the app’s own. Occasion headings are editorial labels. The lists at alim.org and lifewithallah.com were used only as a guide to which duas to look up; their wording is not copied. This is a selection, not a complete collection.</p>
     <div class="duas">${items.map(duaCard).join('') || '<div class="empty">No duas in this category.</div>'}</div>`;
 }
 
