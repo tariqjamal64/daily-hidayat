@@ -185,7 +185,20 @@ async function boot() {
 boot();
 
 if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  let notified = false;
+  // A new service worker has taken over (it activates immediately) => this page still runs the old code.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !notified) { notified = true; showUpdateBanner(); }
+  });
   navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
-    reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('A new version is ready — reload to update.', 6000); }); });
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && reg.update().catch(() => {}));
   }).catch((e) => console.warn('SW registration failed', e));
+}
+function showUpdateBanner() {
+  if (document.getElementById('update-banner')) return;
+  const b = document.createElement('div'); b.id = 'update-banner'; b.className = 'toast'; b.style.cssText = 'display:flex;gap:12px;align-items:center;pointer-events:auto';
+  b.innerHTML = '<span>A new version is ready · نیا ورژن تیار ہے</span><button class="btn primary" type="button" data-act="reload" style="min-height:34px;padding:4px 14px">Reload</button>';
+  document.body.append(b);
 }
