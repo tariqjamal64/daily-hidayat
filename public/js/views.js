@@ -172,6 +172,7 @@ export function surahPage(n, page = 1) {
 
 /* --------------------------------------------------------------- settings */
 export async function settingsPage(installable) {
+  const customFont = (await db.get('kv', 'customFont'))?.name || null;
   const s = settings, tr = Object.entries(TRANSLATIONS);
   const notifState = notify.permission();
   const pcfg = await notify.pushConfig();
@@ -181,6 +182,8 @@ export async function settingsPage(installable) {
   return `<h2 class="page">Settings <span class="ur-sm" lang="ur" dir="rtl">· ترتیبات</span></h2>
   <div class="panel"><h3>Translation &amp; display</h3>
     ${row('Urdu translation <span class="ur-sm" lang="ur" dir="rtl">· اردو ترجمہ</span>', 'Applies to every ayah. Each translation is shown exactly as published.', `<select data-set="translation" aria-label="Urdu translation">${tr.map(([k, v]) => opt(k, s.translation, `${v.en} — ${v.name}`)).join('')}</select>`)}
+    ${row('Arabic style <span class="ur-sm" lang="ur" dir="rtl">· عربی رسم الخط</span>', 'Madani = Amiri Quran. Indo-Pak (South-Asian mushaf style) uses a font you load below or one installed on this device.', `<select data-set="arabicStyle" aria-label="Arabic style">${opt('madani', s.arabicStyle, 'Madani (Amiri Quran)')}${opt('scheherazade', s.arabicStyle, 'Scheherazade New')}${opt('indopak', s.arabicStyle, 'Indo-Pak (your font)')}</select>`)}
+    <div class="row"><div class="lbl">Indo-Pak font file<small>${customFont ? 'Loaded: <b>' + esc(customFont) + '</b>' : 'Install or download an Indo-Pak Quran font (e.g. “Al Qalam Quran Majeed”, “PDMS Saleem QuranFont”, “Noorehuda”) — check its licence — then choose the .ttf / .otf / .woff2 file here. It is stored only on this device.'}</small></div><span><label class="btn">${customFont ? 'Replace' : 'Choose font'}<input type="file" accept=".ttf,.otf,.woff,.woff2,font/*" data-act="font-upload" hidden></label>${customFont ? ' <button class="btn danger" type="button" data-act="font-clear">Remove</button>' : ''}</span></div>
     ${row('Arabic font size', `<span class="num">${s.arabicSize}</span> px`, `<input type="range" min="26" max="60" step="2" value="${s.arabicSize}" data-set="arabicSize" aria-label="Arabic font size">`)}
     ${row('Urdu font size', `<span class="num">${s.urduSize}</span> px`, `<input type="range" min="16" max="36" step="1" value="${s.urduSize}" data-set="urduSize" aria-label="Urdu font size">`)}
     <div class="preview" aria-hidden="true"><p class="ar quran" lang="ar" dir="rtl" style="line-height:2">${esc(a[5].split(' ').slice(0, 6).join(' '))}</p><p class="ur" lang="ur" dir="rtl" style="text-align:center;line-height:2.2">${esc(a[t.col].split(' ').slice(0, 12).join(' '))}…</p></div>

@@ -22,6 +22,7 @@
     var s = JSON.parse(localStorage.getItem('dh-prefs') || '{}');
     var r = document.documentElement;
     if (s.theme && s.theme !== 'auto') r.dataset.theme = s.theme;
+    if (s.arabicStyle) r.dataset.arabic = s.arabicStyle;
     if (s.arabicSize) r.style.setProperty('--ar-size', s.arabicSize + 'px');
     if (s.urduSize) r.style.setProperty('--ur-size', s.urduSize + 'px');
   } catch (e) {}

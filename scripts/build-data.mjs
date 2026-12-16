@@ -103,7 +103,8 @@ function tidyArabic(t) {
   if (q > 0 && q % 2 === 0) { let k = 0; t = t.replace(/"/g, () => (k++ % 2 === 0 ? '«' : '»')); }
   return t.replace(/\s*\.\s*(?=«|»|$)/g, ' ').replace(/\s+/g, ' ').trim() === '' ? t : t.replace(/ +([،.؟!:؛»])/g, '$1').replace(/«\s+/g, '«').replace(/\s+»/g, '»');
 }
-function tidyUrdu(t) { return t.replace(/[\u200B\u200C]/g, ' ').replace(/[\u200D-\u200F\uFEFF]/g, '').replace(/\s+/g, ' ').replace(/ ([،۔؟!:؛])/g, '$1').trim(); }
+function tidyUrdu(t) { return t.replace(/[\u200B\u200C]/g, ' ').replace(/[\u200D-\u200F\uFEFF]/g, '').replace(/\s+/g, ' ').replace(/ ([،۔؟!:؛])/g, '$1').replace(/ کا:/g, ' کہا:').trim(); }
+// ^ Data correction: the source text has "کا:" (missing ہ) where "کہا:" ("said:") is meant; "کا" can never directly precede a colon.
 
 // All Arabic matching is done on the diacritic-free "skeleton" of the text, so the different spellings of the
 // honorific (رَضِيَ اللَّهُ عَنْهُ / رضى الله عنه / ـ رضى الله عنها ـ) are all recognised.

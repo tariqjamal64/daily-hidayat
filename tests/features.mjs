@@ -96,4 +96,13 @@ ok(seen['Asia/Karachi'].ayah === seen['Pacific/Auckland'].ayah && seen['Asia/Kar
   } catch (e) { console.log('SKIP periodic-sync dispatch not available:', e.message); }
   await ctx.close();
 }
+// ---- 6. Arabic style selector + Urdu data fix
+{
+  const ctx = await browser.newContext({ locale: 'en-GB' }); const page = await ctx.newPage(); await page.goto(base + '#/settings'); await page.waitForSelector('select[data-set=arabicStyle]');
+  await page.selectOption('select[data-set=arabicStyle]', 'scheherazade'); await page.goto(base + '#/'); await page.waitForSelector('.card.ayah');
+  ok((await page.locator('.ayah .ar').evaluate((e) => getComputedStyle(e).fontFamily)).includes('Scheherazade'), 'Arabic style switch applies Scheherazade New');
+  const fixed = await page.evaluate(async () => (await (await fetch('data/hadith.json')).json()).h.find((h) => h.id === 'm:74b').ur.includes('نے کہا:'));
+  ok(fixed, 'Muslim 74b Urdu reads "نے کہا:"');
+  await ctx.close();
+}
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await browser.close(); process.exit(fails ? 1 : 0);

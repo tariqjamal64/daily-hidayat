@@ -108,6 +108,7 @@ document.addEventListener('click', async (ev) => {
   try {
     switch (act) {
       case 'reload': location.reload(); break;
+      case 'font-clear': await S.clearCustomFont(); toast('Font removed'); render(true); break;
       case 'play': { const a = cr?.ref; const id = t.dataset.audio; (audioState[id] === 'playing') ? audio.pause() : audio.play(a, id); break; }
       case 'replay': audio.replay(cr.ref, t.dataset.audio); break;
       case 'speak': audio.speakUrdu(cr.ref.ur); break;
@@ -135,6 +136,7 @@ document.addEventListener('click', async (ev) => {
 
 document.addEventListener('change', async (ev) => {
   const t = ev.target;
+  if (t.dataset.act === 'font-upload') { try { const n = await S.saveCustomFont(t.files[0]); await S.update({ arabicStyle: 'indopak' }); toast('Font loaded: ' + n); } catch { toast('That file is not a usable font.', 4000); } t.value = ''; render(true); return; }
   if (t.dataset.act === 'import') { try { await backup.restore(t.files[0]); await V.loadBookmarks(); lastSched = null; render(true); } catch (e) { toast(e.message || 'Could not read that file.', 4000); } t.value = ''; return; }
   if (t.dataset.act === 'notify-toggle') {
     if (t.checked) { const p = await notify.requestPermission(); if (p !== 'granted') { t.checked = false; toast('Permission was not granted.'); return; } }
@@ -172,7 +174,7 @@ setInterval(tick, 60 * 1000); document.addEventListener('visibilitychange', () =
 /* ------------------------------------------------------------------ boot */
 async function boot() {
   try {
-    await S.load(); S.applyAppearance();
+    await S.load(); S.applyAppearance(); S.loadCustomFont();
     await data.loadAll(); await V.loadBookmarks();
     await render();
     db.persist();

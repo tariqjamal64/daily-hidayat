@@ -2,6 +2,7 @@ import * as db from './db.js';
 
 export const DEFAULTS = {
   translation: 'kanz',            // 'kanz' (Kanz-ul-Iman) | 'jalandhari' (Fateh Muhammad Jalandhari)
+  arabicStyle: 'madani',          // 'madani' (Amiri Quran) | 'scheherazade' | 'indopak' (your own Indo-Pak font)
   arabicSize: 36, urduSize: 22,   // px
   theme: 'auto',                  // 'auto' | 'light' | 'dark'
   reciter: 'ar.alafasy',
@@ -44,7 +45,7 @@ export async function load() {
 }
 function mirror() {
   // small copy in localStorage so the theme/sizes apply before the first paint
-  try { localStorage.setItem('dh-prefs', JSON.stringify({ theme: settings.theme, arabicSize: settings.arabicSize, urduSize: settings.urduSize })); } catch {}
+  try { localStorage.setItem('dh-prefs', JSON.stringify({ theme: settings.theme, arabicStyle: settings.arabicStyle, arabicSize: settings.arabicSize, urduSize: settings.urduSize })); } catch {}
 }
 export async function update(patch) {
   const prev = settings;
@@ -56,8 +57,24 @@ export async function update(patch) {
 export function applyAppearance() {
   const r = document.documentElement;
   if (settings.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = settings.theme;
+  r.dataset.arabic = settings.arabicStyle;
   r.style.setProperty('--ar-size', settings.arabicSize + 'px');
   r.style.setProperty('--ur-size', settings.urduSize + 'px');
   const dark = settings.theme === 'dark' || (settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.getElementById('meta-theme')?.setAttribute('content', dark ? '#0c1714' : '#0b5d4b');
 }
+
+/** Load a user-supplied Indo-Pak Quran font (stored on the device) so the 'indopak' style can use it. */
+export async function loadCustomFont() {
+  const saved = await db.get('kv', 'customFont');
+  if (!saved) return null;
+  try { const f = new FontFace('HidayatCustomArabic', saved.buf); await f.load(); document.fonts.add(f); return saved.name; }
+  catch (e) { console.warn('custom font failed', e); return null; }
+}
+export async function saveCustomFont(file) {
+  const buf = await file.arrayBuffer();
+  const f = new FontFace('HidayatCustomArabic', buf); await f.load(); // throws if it is not a valid font
+  document.fonts.add(f); await db.set('kv', 'customFont', { name: file.name, buf });
+  return file.name;
+}
+export async function clearCustomFont() { await db.del('kv', 'customFont'); }

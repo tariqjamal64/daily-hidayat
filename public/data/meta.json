@@ -1,6 +1,6 @@
 {
   "version": "20261216.1",
-  "generated": "2026-12-16T02:39:08.743Z",
+  "generated": "2026-12-16T04:10:15.340Z",
   "counts": {
     "surahs": 114,
     "ayahs": 6236,
@@ -34,7 +34,7 @@
   },
   "sha256": {
     "quran.json": "16e2db655ddd0988d68aeaea8a03597ab098d6bd0b1ea0851a49acab180cbcf4",
-    "hadith.json": "b3e3ba938ce22db6da48f2a2ef6a918b583996caba8c70f1ab7c4b679545589e",
+    "hadith.json": "b26cea063fc364a20f80aa68a2886818dea0ce77256ea9c92b7b6e6c2f3e526b",
     "reflections.json": "ab767542204804da4d4d963602940334ca94c6528dd62b3dbf3680dcc56f38be"
   }
 }

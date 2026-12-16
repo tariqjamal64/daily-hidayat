@@ -1,8 +1,8 @@
 /* Daily Hidayat service worker — offline-first.
    VERSION and SHELL_FILES are rewritten by `npm run stamp` (scripts/stamp.mjs). */
 /*STAMP:BEGIN*/
-const VERSION = '487cd3d160';
-const SHELL_FILES = ["./","_headers","config.json","css/app.css","fonts/amiri-quran-arabic-400-normal.woff2","fonts/amiri-quran-latin-400-normal.woff2","fonts/noto-naskh-arabic-arabic-400-normal.woff2","fonts/noto-naskh-arabic-arabic-700-normal.woff2","fonts/noto-naskh-arabic-latin-400-normal.woff2","fonts/noto-nastaliq-urdu-arabic-400-normal.woff2","fonts/noto-nastaliq-urdu-arabic-700-normal.woff2","fonts/noto-nastaliq-urdu-latin-400-normal.woff2","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/icon.svg","index.html","js/app.js","js/audio.js","js/backup.js","js/data.js","js/db.js","js/engine.js","js/notify.js","js/search.js","js/settings.js","js/share.js","js/util.js","js/views.js","manifest.webmanifest"];
+const VERSION = 'a8049e3a51';
+const SHELL_FILES = ["./","_headers","config.json","css/app.css","fonts/amiri-quran-arabic-400-normal.woff2","fonts/amiri-quran-latin-400-normal.woff2","fonts/noto-naskh-arabic-arabic-400-normal.woff2","fonts/noto-naskh-arabic-arabic-700-normal.woff2","fonts/noto-naskh-arabic-latin-400-normal.woff2","fonts/noto-nastaliq-urdu-arabic-400-normal.woff2","fonts/noto-nastaliq-urdu-arabic-700-normal.woff2","fonts/noto-nastaliq-urdu-latin-400-normal.woff2","fonts/scheherazade-new-arabic-400-normal.woff2","fonts/scheherazade-new-arabic-700-normal.woff2","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/icon.svg","index.html","js/app.js","js/audio.js","js/backup.js","js/data.js","js/db.js","js/engine.js","js/notify.js","js/search.js","js/settings.js","js/share.js","js/util.js","js/views.js","manifest.webmanifest"];
 /*STAMP:END*/
 const SHELL = `hidayat-shell-${VERSION}`, DATA = 'hidayat-data', DATA_FILES = ['data/quran.json', 'data/hadith.json', 'data/reflections.json', 'data/meta.json'];
 const abs = (p) => new URL(p, self.registration.scope).href;

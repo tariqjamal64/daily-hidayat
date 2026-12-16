@@ -52,8 +52,9 @@ function star(ctx, cx, cy, r, color) {
 
 export async function renderImage(p) {
   const W = 1080, PAD = 96, inner = W - PAD * 2;
-  const arFont = p.kind === 'ayah' ? FONT.quran : FONT.naskh;
-  await Promise.all(['400 40px "Amiri Quran"', '400 40px "Noto Naskh Arabic"', '400 32px "Noto Nastaliq Urdu"', '700 32px "Noto Nastaliq Urdu"'].map((f) => document.fonts.load(f, 'ابجد اردو').catch(() => {})));
+  const cs = getComputedStyle(document.documentElement);
+  const arFont = (p.kind === 'ayah' ? cs.getPropertyValue('--font-quran') : cs.getPropertyValue('--font-hadith')).trim() || (p.kind === 'ayah' ? FONT.quran : FONT.naskh);
+  await Promise.all(['400 40px "HidayatCustomArabic"', '400 40px "Scheherazade New"', '400 40px "Amiri Quran"', '400 40px "Noto Naskh Arabic"', '400 32px "Noto Nastaliq Urdu"', '700 32px "Noto Nastaliq Urdu"'].map((f) => document.fonts.load(f, 'ابجد اردو').catch(() => {})));
   const probe = document.createElement('canvas').getContext('2d'); probe.direction = 'rtl';
 
   // pick the largest sizes that keep the card at a pleasant length
